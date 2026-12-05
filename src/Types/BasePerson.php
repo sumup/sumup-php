@@ -25,7 +25,7 @@ class BasePerson
     public ?string $userId = null;
 
     /**
-     * The date of birth of the individual, represented as an ISO 8601:2004 [ISO8601‑2004] YYYY-MM-DD format.
+     * The date of birth of the individual as an ISO 8601 calendar date. Reduced precision is accepted: YYYY-MM-DD, YYYY-MM, or YYYY.
      *
      * @var string|null
      */
@@ -68,6 +68,8 @@ class BasePerson
     /**
      * An address somewhere in the world. The address fields used depend on the country conventions. For example, in Great Britain, `city` is `post_town`. In the United States, the top-level administrative unit used in addresses is `state`, whereas in Chile it's `region`.
      * Whether an address is valid or not depends on whether the locally required fields are present. Fields not supported in a country will be ignored.
+     * The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
+     * Locations don't support the structured street fields yet and reject them.
      *
      * @var MerchantsAddress|null
      */
@@ -100,6 +102,15 @@ class BasePerson
      * @var string|null
      */
     public ?string $countryOfResidence = null;
+
+    /**
+     * Object metadata of a Company or a Person, readable by all clients.
+     * Updating Attributes only adds or replaces the keys included in the request. Keys that are not included are left unchanged.
+     * The public Merchants API doesn't return the `business_explanation` Company attribute.
+     *
+     * @var array<string, mixed>|null
+     */
+    public ?array $attributes = null;
 
     /**
      * The version of the resource. The version reflects a specific change submitted to the API via one of the `PATCH` endpoints.

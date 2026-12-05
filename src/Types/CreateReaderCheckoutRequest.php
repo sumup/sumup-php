@@ -53,15 +53,6 @@ class CreateReaderCheckoutRequest
     public ?int $installments = null;
 
     /**
-     * The payment method type for the transaction. Defaults to `card`.
-     * Use `pix` to initiate a Pix QR-code payment flow on the device.
-     * Pix is only supported for Brazilian merchants; other merchants will receive a 422 error.
-     *
-     * @var CreateReaderCheckoutRequestPaymentType|null
-     */
-    public ?CreateReaderCheckoutRequestPaymentType $paymentType = null;
-
-    /**
      * Webhook URL to which the payment result will be sent.
      * It must be a HTTPS url.
      *
@@ -106,7 +97,6 @@ class CreateReaderCheckoutRequest
      * @param CreateReaderCheckoutRequestCardType|string|null $cardType
      * @param string|null $description
      * @param int|null $installments
-     * @param CreateReaderCheckoutRequestPaymentType|string|null $paymentType
      * @param string|null $returnUrl
      * @param float[]|null $tipRates
      * @param int|null $tipTimeout
@@ -118,7 +108,6 @@ class CreateReaderCheckoutRequest
         CreateReaderCheckoutRequestCardType|string|null $cardType = null,
         ?string $description = null,
         ?int $installments = null,
-        CreateReaderCheckoutRequestPaymentType|string|null $paymentType = null,
         ?string $returnUrl = null,
         ?array $tipRates = null,
         ?int $tipTimeout = null
@@ -130,7 +119,6 @@ class CreateReaderCheckoutRequest
             'card_type' => $cardType,
             'description' => $description,
             'installments' => $installments,
-            'payment_type' => $paymentType,
             'return_url' => $returnUrl,
             'tip_rates' => $tipRates,
             'tip_timeout' => $tipTimeout,

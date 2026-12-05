@@ -16,6 +16,27 @@ class MerchantsAddress
     public ?array $streetAddress = null;
 
     /**
+     * The name of the street, without the building number. Required when `building_number` or `additional_address_lines` is set. Together with the building number and separator, the composed street line must fit the 100 character database column.
+     *
+     * @var string|null
+     */
+    public ?string $streetName = null;
+
+    /**
+     * The building number of the address. It is not necessarily numeric, for example `12a` or `12-14`. Use `S/N` for addresses without a number. Requires `street_name`.
+     *
+     * @var string|null
+     */
+    public ?string $buildingNumber = null;
+
+    /**
+     * Further street lines after the street name and building number, for example an apartment. At most one line is supported.
+     *
+     * @var string[]|null
+     */
+    public ?array $additionalAddressLines = null;
+
+    /**
      * The postal code (aka. zip code) of the address.
      *
      * @var string|null
@@ -35,6 +56,13 @@ class MerchantsAddress
      * @var string|null
      */
     public ?string $city = null;
+
+    /**
+     * A locality represents a suburb or locality as used in postal addresses in Australia.
+     *
+     * @var string|null
+     */
+    public ?string $locality = null;
 
     /**
      * The province where the address is located. This may not be relevant in some countries.
