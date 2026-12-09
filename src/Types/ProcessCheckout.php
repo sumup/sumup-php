@@ -66,6 +66,13 @@ class ProcessCheckout
     public ?string $customerId = null;
 
     /**
+     * Describes how a saved card is charged. Use it together with `token` and `customer_id`. If omitted, the payment is processed as merchant-initiated with `unscheduled` usage.
+     *
+     * @var CredentialsOnFile|null
+     */
+    public ?CredentialsOnFile $credentialsOnFile = null;
+
+    /**
      * Personal details for the customer.
      *
      * @var PersonalDetails|null
@@ -83,6 +90,7 @@ class ProcessCheckout
      * @param array<string, mixed>|null $applePay
      * @param string|null $token
      * @param string|null $customerId
+     * @param CredentialsOnFile|null $credentialsOnFile
      * @param PersonalDetails|null $personalDetails
      */
     public function __construct(
@@ -94,6 +102,7 @@ class ProcessCheckout
         ?array $applePay = null,
         ?string $token = null,
         ?string $customerId = null,
+        ?CredentialsOnFile $credentialsOnFile = null,
         ?PersonalDetails $personalDetails = null
     ) {
         \SumUp\Hydrator::hydrate([
@@ -105,6 +114,7 @@ class ProcessCheckout
             'apple_pay' => $applePay,
             'token' => $token,
             'customer_id' => $customerId,
+            'credentials_on_file' => $credentialsOnFile,
             'personal_details' => $personalDetails,
         ], self::class, $this);
     }
