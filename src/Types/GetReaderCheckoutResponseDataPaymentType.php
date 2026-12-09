@@ -10,5 +10,4 @@ namespace SumUp\Types;
 enum GetReaderCheckoutResponseDataPaymentType: string
 {
     case CARD = 'card';
-    case PIX = 'pix';
 }

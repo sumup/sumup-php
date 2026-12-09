@@ -13,24 +13,6 @@ use SumUp\RequestEncoder;
 use SumUp\ResponseDecoder;
 
 /**
- * Request payload for ReaderCheckoutsTerminateRequest.
- *
- * @package SumUp\Services
- */
-class ReaderCheckoutsTerminateRequest
-{
-    /**
-     * Create request DTO from an associative array.
-     *
-     * @param array<string, mixed> $data
-     */
-    public static function fromArray(array $data): self
-    {
-        return new self();
-    }
-}
-
-/**
  * Class ReaderCheckouts
  *
  * Create, retrieve, and terminate payments on a card reader.
@@ -135,7 +117,6 @@ class ReaderCheckouts implements SumUpService
      *
      * @param string $merchantCode Merchant Code
      * @param string $readerId The unique identifier of the Reader
-     * @param ReaderCheckoutsTerminateRequest|array<string, mixed>|null $body Optional request payload
      * @param RequestOptions|null $requestOptions Optional typed request options
      *
      * @return null
@@ -144,17 +125,10 @@ class ReaderCheckouts implements SumUpService
      * @throws \SumUp\Exception\ConnectionException
      * @throws \SumUp\Exception\SDKException
      */
-    public function terminate(string $merchantCode, string $readerId, ReaderCheckoutsTerminateRequest|array|null $body = null, ?RequestOptions $requestOptions = null): null
+    public function terminate(string $merchantCode, string $readerId, ?RequestOptions $requestOptions = null): null
     {
         $path = sprintf('/v0.1/merchants/%s/readers/%s/terminate', rawurlencode((string) $merchantCode), rawurlencode((string) $readerId));
         $payload = [];
-        if ($body !== null) {
-            $requestBody = $body;
-            if (is_array($requestBody)) {
-                $requestBody = ReaderCheckoutsTerminateRequest::fromArray($requestBody);
-            }
-            $payload = RequestEncoder::encode($requestBody);
-        }
         $headers = RequestHeaders::build($this->accessToken, $requestOptions);
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
