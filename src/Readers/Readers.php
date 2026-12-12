@@ -225,41 +225,6 @@ class Readers implements SumUpService
     }
 
     /**
-     * Create a Go Reader Payment
-     *
-     * @param string $merchantCode Short unique identifier for the merchant.
-     * @param string $readerId The unique identifier of the reader.
-     * @param \SumUp\Types\ReaderPaymentRequestParams|array<string, mixed> $body Required request payload
-     * @param RequestOptions|null $requestOptions Optional typed request options
-     *
-     * @return \SumUp\Types\ReaderPaymentResponse
-     * @throws \SumUp\Exception\ApiException
-     * @throws \SumUp\Exception\UnexpectedApiException
-     * @throws \SumUp\Exception\ConnectionException
-     * @throws \SumUp\Exception\SDKException
-     */
-    public function createGoCheckout(string $merchantCode, string $readerId, \SumUp\Types\ReaderPaymentRequestParams|array $body, ?RequestOptions $requestOptions = null): \SumUp\Types\ReaderPaymentResponse
-    {
-        $path = sprintf('/v0/merchants/%s/readers/%s/go-checkout', rawurlencode((string) $merchantCode), rawurlencode((string) $readerId));
-        $payload = [];
-        $requestBody = $body;
-        if (is_array($requestBody)) {
-            $requestBody = \SumUp\Types\ReaderPaymentRequestParams::fromArray($requestBody);
-        }
-        $payload = RequestEncoder::encode($requestBody);
-        $headers = RequestHeaders::build($this->accessToken, $requestOptions);
-
-        $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
-
-        return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\ReaderPaymentResponse::class, [
-            '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
-            '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
-            '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
-            '422' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
-        ], 'POST', $path);
-    }
-
-    /**
      * Delete a reader
      *
      * @param string $merchantCode Short unique identifier for the merchant.
