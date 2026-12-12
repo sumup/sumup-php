@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SumUp\Types;
 
-class MerchantsPersonalIdentifiersItem
+class PersonalIdentifier
 {
     /**
      * The unique reference for the personal identifier type as defined in the country SDK.

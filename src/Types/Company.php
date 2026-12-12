@@ -34,16 +34,16 @@ class Company
     /**
      * The company's primary address.
      *
-     * @var MerchantsAddress|null
+     * @var Address|null
      */
-    public ?MerchantsAddress $address = null;
+    public ?Address $address = null;
 
     /**
      * A trading address is where your suppliers, banks or customers send you correspondence to. Trading address can be different to the company's registered address (`address`).
      *
-     * @var MerchantsAddress|null
+     * @var Address|null
      */
-    public ?MerchantsAddress $tradingAddress = null;
+    public ?Address $tradingAddress = null;
 
     /**
      * A list of country-specific company identifiers.

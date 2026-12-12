@@ -52,9 +52,9 @@ class BusinessProfile
      * The street can be given either as free-form `street_address` lines or as structured `street_name`, `building_number` and `additional_address_lines`. If both are given, they must agree. At most two street lines are supported in total. Addresses written with structured street fields are returned with both the structured fields and the composed `street_address`. Addresses written with only `street_address` are returned without structured fields.
      * Locations don't support the structured street fields yet and reject them.
      *
-     * @var MerchantsAddress|null
+     * @var Address|null
      */
-    public ?MerchantsAddress $address = null;
+    public ?Address $address = null;
 
     /**
      * Settings used to apply the Merchant's branding to email receipts, invoices, checkouts, and other products.
