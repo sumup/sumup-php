@@ -12,6 +12,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
+use League\OAuth2\Client\Token\AccessTokenInterface;
 use League\OAuth2\Client\Tool\BearerAuthorizationTrait;
 use Psr\Http\Message\ResponseInterface;
 
@@ -44,6 +45,10 @@ class SumUpProvider extends AbstractProvider
      */
     protected $baseUrl = 'https://api.sumup.com';
 
+    /**
+     * @param array<string, mixed> $options
+     * @param array<string, mixed> $collaborators
+     */
     public function __construct(array $options = [], array $collaborators = [])
     {
         // Set default scopes if none provided
@@ -59,6 +64,7 @@ class SumUpProvider extends AbstractProvider
         return self::AUTHORIZE_URL;
     }
 
+    /** @param array<string, mixed> $params */
     public function getBaseAccessTokenUrl(array $params): string
     {
         return self::TOKEN_URL;
@@ -71,11 +77,13 @@ class SumUpProvider extends AbstractProvider
         return $this->baseUrl . '/v0.1/me/memberships';
     }
 
+    /** @return list<string> */
     protected function getDefaultScopes(): array
     {
         return self::DEFAULT_SCOPES;
     }
 
+    /** @param mixed $data */
     protected function checkResponse(ResponseInterface $response, $data): void
     {
         if ($response->getStatusCode() >= 400) {
@@ -96,55 +104,25 @@ class SumUpProvider extends AbstractProvider
         }
     }
 
+    /** @param array<array-key, mixed> $response */
     protected function createResourceOwner(array $response, AccessToken $token): SumUpResourceOwner
     {
         return new SumUpResourceOwner($response);
     }
 
-    /**
-     * Get authorization URL with PKCE enabled by default
-     */
-    public function getAuthorizationUrl(array $options = []): string
+    protected function getPkceMethod(): string
     {
-        // Enable PKCE by default for enhanced security
-        if (!isset($options['code_challenge'])) {
-            $verifier = $this->getRandomPKCEVerifier();
-            $challenge = $this->getPKCEChallenge($verifier);
-            
-            $options['code_challenge'] = $challenge;
-            $options['code_challenge_method'] = 'S256';
-            
-            // Store verifier for later use (you should store this securely)
-            $this->pkceVerifier = $verifier;
-        }
-
-        return parent::getAuthorizationUrl($options);
-    }
-
-    /**
-     * Generate a random PKCE code verifier
-     */
-    public function getRandomPKCEVerifier(): string
-    {
-        return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-    }
-
-    /**
-     * Generate PKCE code challenge from verifier
-     */
-    public function getPKCEChallenge(string $verifier): string
-    {
-        return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
+        return self::PKCE_METHOD_S256;
     }
 
     /**
      * Get access token with PKCE verifier
      */
-    public function getAccessTokenWithPKCE(string $code, string $verifier): AccessToken
+    public function getAccessTokenWithPKCE(string $code, string $verifier): AccessTokenInterface
     {
+        $this->setPkceCode($verifier);
         return $this->getAccessToken('authorization_code', [
             'code' => $code,
-            'code_verifier' => $verifier,
         ]);
     }
 }
@@ -154,8 +132,10 @@ class SumUpProvider extends AbstractProvider
  */
 class SumUpResourceOwner implements \League\OAuth2\Client\Provider\ResourceOwnerInterface
 {
-    protected $response;
+    /** @var array<array-key, mixed> */
+    protected array $response;
 
+    /** @param array<array-key, mixed> $response */
     public function __construct(array $response = [])
     {
         $this->response = $response;
@@ -168,13 +148,14 @@ class SumUpResourceOwner implements \League\OAuth2\Client\Provider\ResourceOwner
         return $this->response['id'] ?? null;
     }
 
+    /** @return array<array-key, mixed> */
     public function toArray(): array
     {
         return $this->response;
     }
 
     /**
-     * Get user's merchant memberships
+     * @return array<array-key, mixed>
      */
     public function getMemberships(): array
     {
@@ -186,7 +167,7 @@ class SumUpResourceOwner implements \League\OAuth2\Client\Provider\ResourceOwner
      */
     public function getDefaultMerchantCode(): ?string
     {
-        if (!empty($this->response) && is_array($this->response)) {
+        if (!empty($this->response)) {
             $firstMembership = reset($this->response);
             return $firstMembership['merchant_code'] ?? null;
         }

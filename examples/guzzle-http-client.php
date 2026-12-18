@@ -25,7 +25,7 @@ if (!$merchantCode) {
 
 $baseUrl = 'https://api.sumup.com';
 $customHeaders = ['User-Agent' => 'SumUp-PHP-SDK-Guzzle'];
-$caBundlePath = realpath(__DIR__ . '/../resources/ca-bundle.crt');
+$caBundlePath = __DIR__ . '/../resources/ca-bundle.crt';
 
 $guzzleClient = new \SumUp\HttpClient\GuzzleClient($baseUrl, $customHeaders, $caBundlePath);
 
@@ -38,11 +38,11 @@ try {
     $merchant = $sumup->merchants()->get($merchantCode);
     echo "\nMerchant retrieved successfully!\n";
     echo "Merchant code: " . $merchant->merchantCode . "\n";
-} catch (\SumUp\Exception\ApiException $e) {
-    echo "API error: " . $e->getMessage() . "\n";
 } catch (\SumUp\Exception\UnexpectedApiException $e) {
     echo "Unexpected API error: " . $e->getMessage() . "\n";
     echo "Envelope: " . json_encode($e->getErrorEnvelope()->toArray()) . "\n";
+} catch (\SumUp\Exception\ApiException $e) {
+    echo "API error: " . $e->getMessage() . "\n";
 } catch (\SumUp\Exception\SDKException $e) {
     echo "Error: " . $e->getMessage() . "\n";
 }

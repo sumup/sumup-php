@@ -43,6 +43,7 @@ try {
     $result = $sumup->checkouts()->process($checkout->id, [
         'payment_type' => 'card',
         'card' => [
+            'type' => 'VISA',
             'name' => 'Boaty McBoatface',
             'number' => '4200000000000042',
             'expiry_month' => '12',
@@ -51,23 +52,21 @@ try {
         ],
     ]);
 
-    if ($result instanceof \SumUp\Types\CheckoutSuccess) {
-        echo "[INFO] checkout success: id={$result->id}, transaction_id={$result->transactionId}\n";
-    } elseif ($result instanceof \SumUp\Types\CheckoutAccepted) {
-        $redirectUrl = is_array($result->nextStep) && isset($result->nextStep['redirect_url'])
-            ? (string) $result->nextStep['redirect_url']
-            : '';
-        echo "[INFO] checkout accepted, redirect_url={$redirectUrl}\n";
+    if ($result instanceof \SumUp\Types\CheckoutAccepted) {
+        $url = $result->nextStep->url ?? '';
+        $redirectUrl = $result->nextStep->redirectUrl ?? '';
+        echo "[INFO] checkout accepted, next_step_url={$url}, redirect_url={$redirectUrl}\n";
     } else {
-        echo "[INFO] checkout processed\n";
+        $checkout = $sumup->checkouts()->get($checkout->id);
+        echo "[INFO] checkout status: {$checkout->status}\n";
     }
-} catch (\SumUp\Exception\ApiException $e) {
-    fwrite(STDERR, "API error ({$e->getStatusCode()}): {$e->getMessage()}\n");
-    fwrite(STDERR, json_encode($e->getResponseBody(), JSON_PRETTY_PRINT) . "\n");
-    exit(1);
 } catch (\SumUp\Exception\UnexpectedApiException $e) {
     fwrite(STDERR, "Unexpected API error ({$e->getStatusCode()}): {$e->getMessage()}\n");
     fwrite(STDERR, json_encode($e->getErrorEnvelope()->toArray(), JSON_PRETTY_PRINT) . "\n");
+    exit(1);
+} catch (\SumUp\Exception\ApiException $e) {
+    fwrite(STDERR, "API error ({$e->getStatusCode()}): {$e->getMessage()}\n");
+    fwrite(STDERR, json_encode($e->getResponseBody(), JSON_PRETTY_PRINT) . "\n");
     exit(1);
 } catch (\SumUp\Exception\SDKException $e) {
     fwrite(STDERR, "SDK error ({$e->getStatusCode()}): {$e->getMessage()}\n");

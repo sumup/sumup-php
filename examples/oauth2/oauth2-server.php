@@ -155,7 +155,7 @@ function handleCallback(GenericProvider $provider): void
             echo '<h2>Merchant Information:</h2>';
             try {
                 $merchant = $sumup->merchants()->get($defaultMerchantCode);
-                echo '<pre>' . htmlspecialchars(json_encode($merchant, JSON_PRETTY_PRINT)) . '</pre>';
+                echo '<pre>' . htmlspecialchars(json_encode($merchant, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)) . '</pre>';
             } catch (Exception $e) {
                 echo '<p style="color: red;">Error fetching merchant: ' . htmlspecialchars($e->getMessage()) . '</p>';
             }
@@ -163,7 +163,6 @@ function handleCallback(GenericProvider $provider): void
 
         // Display token information (in production, you would store this securely)
         echo '<h2>Access Token Information:</h2>';
-        echo '<p><strong>Token:</strong> ' . htmlspecialchars(substr($accessToken->getToken(), 0, 20)) . '...</p>';
         echo '<p><strong>Expires:</strong> ' . ($accessToken->getExpires() ? date('Y-m-d H:i:s', $accessToken->getExpires()) : 'Never') . '</p>';
         if ($accessToken->getRefreshToken()) {
             echo '<p><strong>Refresh Token:</strong> Available</p>';
@@ -174,14 +173,14 @@ function handleCallback(GenericProvider $provider): void
         echo '<pre><code>';
         echo htmlspecialchars('<?php
 $sumup = new \SumUp\SumUp([
-    \'access_token\' => \'' . $accessToken->getToken() . '\',
+    \'access_token\' => $accessToken->getToken(),
 ]);
 
 $checkout = $sumup->checkouts()->create([
     \'amount\' => 10.00,
     \'currency\' => \'EUR\',
     \'checkout_reference\' => \'my-order-123\',
-    \'merchant_code\' => \'' . $defaultMerchantCode . '\',
+    \'merchant_code\' => $defaultMerchantCode,
     \'description\' => \'My product\',
 ]);
 
