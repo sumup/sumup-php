@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.13](https://github.com/sumup/sumup-php/compare/v0.1.12...v0.1.13) (2026-12-18)
+
+
+### Bug Fixes
+
+* **examples:** correct checkout handling, request options and OAuth usage ([#181](https://github.com/sumup/sumup-php/issues/181)) ([2bfe35e](https://github.com/sumup/sumup-php/commit/2bfe35e0d131c395605e11381f79d0b279586e11))
+
+
+### Chores
+
+* synced file(s) with sumup/apis ([#178](https://github.com/sumup/sumup-php/issues/178)) ([20f9311](https://github.com/sumup/sumup-php/commit/20f9311abefa720f485718750bc02024df689330))
+* synced file(s) with sumup/apis ([#180](https://github.com/sumup/sumup-php/issues/180)) ([c054942](https://github.com/sumup/sumup-php/commit/c05494284fd493621269380a8f710b4abf566426))
+
+
+### Build System & Dependencies
+
+* **deps-dev:** update friendsofphp/php-cs-fixer requirement from 3.95.32 to 3.95.33 ([#177](https://github.com/sumup/sumup-php/issues/177)) ([c425db4](https://github.com/sumup/sumup-php/commit/c425db447d3f7770f9011e24858d72d4f40074df))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.1 ([#175](https://github.com/sumup/sumup-php/issues/175)) ([68b2549](https://github.com/sumup/sumup-php/commit/68b2549a0602d9daf4e5d6d6494f7a0295c828a9))
+* **deps:** bump reviewdog/action-actionlint from 1.84.1 to 1.85.0 ([#176](https://github.com/sumup/sumup-php/issues/176)) ([a5ffab9](https://github.com/sumup/sumup-php/commit/a5ffab9212cc2d6165e1b10983bd79221e9ff7b6))
+
 ## [0.1.12](https://github.com/sumup/sumup-php/compare/v0.1.11...v0.1.12) (2026-12-09)
 
 
