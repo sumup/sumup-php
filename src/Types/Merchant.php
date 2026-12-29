@@ -47,7 +47,7 @@ class Merchant
     public string $country;
 
     /**
-     * Business information about the merchant. This information will be visible to the merchant's customers.
+     * A Merchant's _public_ profile intended to be used for their customers. The information has no regulatory relevance and is voluntarily provided by Users for their Merchant.
      *
      * @var BusinessProfile|null
      */
