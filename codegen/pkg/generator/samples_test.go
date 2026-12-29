@@ -48,6 +48,12 @@ func TestGeneratorSamples(t *testing.T) {
 		seen[sample.ID] = struct{}{}
 	}
 
+	paid := sampleByID(t, catalog.Samples, "CheckoutPaidWebhook")
+	if paid.OperationID != paid.ID || paid.EventType != "checkouts.paid" || paid.Path != "" || paid.HTTPMethod != "POST" ||
+		!strings.Contains(paid.Source, "$events->onCheckoutPaid(") {
+		t.Fatalf("unexpected webhook sample: %+v", paid)
+	}
+
 	createCheckout := sampleByID(t, catalog.Samples, "CreateCheckout.HostedCheckout")
 	if !strings.Contains(createCheckout.Source, "$sumup->checkouts()->create(") {
 		t.Fatalf("CreateCheckout sample does not call the generated SDK method:\n%s", createCheckout.Source)
@@ -149,7 +155,7 @@ func testSampleCatalog(t *testing.T) (*SampleCatalog, int) {
 	if err != nil {
 		t.Fatalf("generate samples: %v", err)
 	}
-	expectedSamples := 0
+	expectedSamples := model.Model.Webhooks.Len()
 	for _, pathItem := range model.Model.Paths.PathItems.FromOldest() {
 		for _, operation := range pathItem.GetOperations().FromOldest() {
 			expectedSamples += len(requestExamples(operation))
