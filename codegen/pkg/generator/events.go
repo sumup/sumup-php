@@ -19,6 +19,7 @@ import (
 var eventTemplates embed.FS
 
 type eventDefinition struct {
+	OperationID string
 	Description []string
 	Name        string
 	Type        string
@@ -56,6 +57,7 @@ func (g *Generator) collectEvents() ([]eventDefinition, error) {
 		}
 		events = append(events, eventDefinition{
 			Name:        name + "Event",
+			OperationID: item.Post.OperationId,
 			Description: description,
 			Type:        eventType,
 			ObjectType:  strcase.ToCamel(strings.NewReplacer(".", "_", "-", "_").Replace(schemaName)),

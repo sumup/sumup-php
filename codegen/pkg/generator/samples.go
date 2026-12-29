@@ -31,7 +31,7 @@ type SDK struct {
 	Version string `json:"version"`
 }
 
-// Sample is a complete PHP program for one OpenAPI operation example.
+// Sample shows how to call an API operation or handle a webhook.
 type Sample struct {
 	ID          string `json:"id"`
 	OperationID string `json:"operationId"`
@@ -39,7 +39,8 @@ type Sample struct {
 	Summary     string `json:"summary,omitempty"`
 	Description string `json:"description,omitempty"`
 	HTTPMethod  string `json:"httpMethod"`
-	Path        string `json:"path"`
+	Path        string `json:"path,omitempty"`
+	EventType   string `json:"eventType,omitempty"`
 	Source      string `json:"sample"`
 }
 
@@ -112,6 +113,39 @@ func (g *Generator) Samples(sdkVersion string) (*SampleCatalog, error) {
 			}
 			samples = append(samples, operationSamples...)
 		}
+	}
+
+	events, err := g.collectEvents()
+	if err != nil {
+		return nil, err
+	}
+	for _, event := range events {
+		source := fmt.Sprintf(`<?php
+
+require __DIR__ . '/vendor/autoload.php';
+
+use SumUp\Events\%[1]s;
+use SumUp\Events\EventNotification;
+use SumUp\SumUp;
+
+$client = new SumUp();
+$events = $client->eventsHandler(
+    getenv('SUMUP_EVENT_SECRET'),
+    static function (EventNotification $event): void {}
+);
+
+// Select %[3]s under Event destinations in the SumUp Dashboard.
+$events->%[2]s(static function (%[1]s $event): void {
+    error_log($event->id);
+});
+`, event.Name, event.Method, event.Type)
+		samples = append(samples, Sample{
+			ID:          event.OperationID,
+			OperationID: event.OperationID,
+			HTTPMethod:  "POST",
+			EventType:   event.Type,
+			Source:      source,
+		})
 	}
 
 	slices.SortFunc(samples, func(a, b Sample) int {
