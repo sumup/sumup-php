@@ -134,11 +134,10 @@ $events = $client->eventsHandler(
     static function (EventNotification $event): void {}
 );
 
-// Select %[3]s under Event destinations in the SumUp Dashboard.
 $events->%[2]s(static function (%[1]s $event): void {
     error_log($event->id);
 });
-`, event.Name, event.Method, event.Type)
+`, event.Name, event.Method)
 		samples = append(samples, Sample{
 			ID:          event.OperationID,
 			OperationID: event.OperationID,
