@@ -59,9 +59,21 @@ $sumup = new \SumUp\SumUp('your-api-key-here');
 
 ### Logging
 
-SDK logging is off by default. Pass a PSR-3 logger when creating the client, for example `new \SumUp\SumUp(['logger' => $logger])`.
+SDK logging is off by default. Pass your application's [PSR-3](https://www.php-fig.org/psr/psr-3/) logger to enable it.
 
-Each response with a valid `Deprecation` or `Sunset` date produces a `sumup.api.deprecation` warning when logging is enabled. The warning includes the operation ID, available dates, and any replacement and documentation links. Use your logger to filter or limit repeated warnings.
+```php
+$sumup = new \SumUp\SumUp(['logger' => $logger]);
+```
+
+If you use Monolog 3, you can create a logger that writes warnings and errors to standard error.
+
+```php
+$logger = new \Monolog\Logger('sumup');
+$logger->pushHandler(new \Monolog\Handler\StreamHandler('php://stderr', \Monolog\Level::Warning));
+$sumup = new \SumUp\SumUp(['logger' => $logger]);
+```
+
+The SDK logs “SumUp API deprecation notice” at warning level for each response with a valid `Deprecation` or `Sunset` date. The PSR-3 context includes `deprecated_at`, `sunset_at`, `successor_version`, and `documentation`. Missing values are `null`. Use your logger to filter or limit repeated warnings.
 
 ### Handling errors
 

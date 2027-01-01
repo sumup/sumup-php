@@ -6,8 +6,6 @@ namespace SumUp\Sales;
 
 namespace SumUp\Services;
 
-use Psr\Log\LoggerInterface;
-use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -80,7 +78,7 @@ class Sales implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken, private ?LoggerInterface $logger = null)
+    public function __construct(HttpClientInterface $client, string $accessToken)
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -107,7 +105,6 @@ class Sales implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        Deprecations::log($this->logger, 'GetSaleV10', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Sale::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '403' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
@@ -152,7 +149,6 @@ class Sales implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        Deprecations::log($this->logger, 'ListSalesV10', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\SalePage::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
@@ -187,7 +183,6 @@ class Sales implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
-        Deprecations::log($this->logger, 'SearchSalesV10', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\SaleSearchResponse::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],

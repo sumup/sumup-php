@@ -38,7 +38,7 @@ func (g *Generator) writeServiceAccessors() error {
 		buf.WriteString("     */\n")
 		fmt.Fprintf(&buf, "    public function %s(): %s\n", strcase.ToLowerCamel(service), service)
 		buf.WriteString("    {\n")
-		fmt.Fprintf(&buf, "        return new %s($this->client, $this->resolveAccessToken(), $this->logger);\n", service)
+		fmt.Fprintf(&buf, "        return new %s($this->client, $this->resolveAccessToken());\n", service)
 		buf.WriteString("    }\n")
 	}
 	buf.WriteString("}\n")

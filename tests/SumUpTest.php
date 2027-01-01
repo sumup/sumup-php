@@ -4,8 +4,9 @@ namespace SumUp\Tests;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use SumUp\HttpClient\RequestOptions;
+use SumUp\Exception\ConfigurationException;
 use SumUp\HttpClient\HttpClientInterface;
+use SumUp\HttpClient\RequestOptions;
 use SumUp\HttpClient\Response;
 use SumUp\SumUp;
 use SumUp\Tests\Doubles\FakeHttpClient;
@@ -15,12 +16,20 @@ class SumUpTest extends TestCase
     private $originalApiKey;
     private $originalAccessToken;
 
+    public function testRejectsInvalidLogger(): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage(LoggerInterface::class);
+        new SumUp(['logger' => 'warning']);
+    }
+
     public function testLogsEachResponseWhenConfigured(): void
     {
         $logs = [];
         $headers = [
             'Deprecation' => ['@1798761600'],
-            'Link' => ['</next>; rel="next"', '</v2>; rel="successor-version", </guide>; rel="deprecation"'],
+            'Link' => ['</next>; rel="next", </guide>; rel="deprecation"'],
+            'link' => ['</v2>; rel="successor-version"'],
         ];
         $response = new Response(200, [], $headers);
         $http = $this->createStub(HttpClientInterface::class);
@@ -44,8 +53,7 @@ class SumUpTest extends TestCase
         $sdk->checkouts()->list();
         self::assertCount(2, $logs);
         self::assertSame($logs[0], $logs[1]);
-        self::assertSame('sumup.api.deprecation', $logs[0][0]);
-        self::assertSame('ListCheckouts', $logs[0][1]['operation_id']);
+        self::assertSame('SumUp API deprecation notice', $logs[0][0]);
         self::assertSame('2027-01-01T00:00:00+00:00', $logs[0][1]['deprecated_at']);
         self::assertSame('/v2', $logs[0][1]['successor_version']);
         self::assertSame('/guide', $logs[0][1]['documentation']);

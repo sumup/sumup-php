@@ -6,8 +6,6 @@ namespace SumUp\Tokens;
 
 namespace SumUp\Services;
 
-use Psr\Log\LoggerInterface;
-use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -103,7 +101,7 @@ class Tokens implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken, private ?LoggerInterface $logger = null)
+    public function __construct(HttpClientInterface $client, string $accessToken)
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -135,7 +133,6 @@ class Tokens implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
-        Deprecations::log($this->logger, 'CreateMerchantToken', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Token::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
