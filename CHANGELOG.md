@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.1.13](https://github.com/sumup/sumup-php/compare/v0.1.12...v0.1.13) (2027-01-01)
+
+
+### Features
+
+* add opt-in SDK logging for API deprecations ([#194](https://github.com/sumup/sumup-php/issues/194)) ([f64df1c](https://github.com/sumup/sumup-php/commit/f64df1ca8e325c83904cbb8aa6d0d2bdf2e1b579))
+* **codegen:** generate webhook handler samples for the developer portal ([#191](https://github.com/sumup/sumup-php/issues/191)) ([bb8d702](https://github.com/sumup/sumup-php/commit/bb8d70271a32ac6b6a4ec64e0787176111890c77))
+* **codegen:** include deprecation details in operation docs ([#195](https://github.com/sumup/sumup-php/issues/195)) ([0d5d679](https://github.com/sumup/sumup-php/commit/0d5d6797bd24266a2a7df380a218d21ee769816f))
+
+
+### Bug Fixes
+
+* **examples:** correct checkout handling, request options and OAuth usage ([#181](https://github.com/sumup/sumup-php/issues/181)) ([2bfe35e](https://github.com/sumup/sumup-php/commit/2bfe35e0d131c395605e11381f79d0b279586e11))
+
+
+### Chores
+
+* synced file(s) with sumup/apis ([#178](https://github.com/sumup/sumup-php/issues/178)) ([20f9311](https://github.com/sumup/sumup-php/commit/20f9311abefa720f485718750bc02024df689330))
+* synced file(s) with sumup/apis ([#180](https://github.com/sumup/sumup-php/issues/180)) ([c054942](https://github.com/sumup/sumup-php/commit/c05494284fd493621269380a8f710b4abf566426))
+* synced file(s) with sumup/apis ([#190](https://github.com/sumup/sumup-php/issues/190)) ([924ddc2](https://github.com/sumup/sumup-php/commit/924ddc211e45f4d9b66fe84b938efc23052880fa))
+* synced file(s) with sumup/apis ([#193](https://github.com/sumup/sumup-php/issues/193)) ([0ac4e2a](https://github.com/sumup/sumup-php/commit/0ac4e2a08e6231ac15effd8e4d69d0eec0303d78))
+
+
+### Documentation
+
+* **codegen:** remove Dashboard instructions from webhook samples ([#192](https://github.com/sumup/sumup-php/issues/192)) ([3a125a4](https://github.com/sumup/sumup-php/commit/3a125a4c9b7b29f68588cc05c83bf66b652d8508))
+
+
+### Refactors
+
+* **codegen:** use x-deprecation for deprecation guidance ([#196](https://github.com/sumup/sumup-php/issues/196)) ([5d6dc94](https://github.com/sumup/sumup-php/commit/5d6dc9451fa8896ca349a919bf841c9ffe15699a))
+
+
+### Build System & Dependencies
+
+* **deps-dev:** update friendsofphp/php-cs-fixer requirement from 3.95.32 to 3.95.33 ([#177](https://github.com/sumup/sumup-php/issues/177)) ([c425db4](https://github.com/sumup/sumup-php/commit/c425db447d3f7770f9011e24858d72d4f40074df))
+* **deps:** bump github.com/pb33f/libopenapi from 0.45.2 to 0.46.0 in /codegen ([#186](https://github.com/sumup/sumup-php/issues/186)) ([80dfad6](https://github.com/sumup/sumup-php/commit/80dfad6b716fd0c0247c45183ad81a470d796546))
+* **deps:** bump golangci/golangci-lint-action from 9.3.0 to 10.0.0 ([#185](https://github.com/sumup/sumup-php/issues/185)) ([b10d061](https://github.com/sumup/sumup-php/commit/b10d061cecc48308fd0f07046b415a6922347e77))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.1 ([#175](https://github.com/sumup/sumup-php/issues/175)) ([68b2549](https://github.com/sumup/sumup-php/commit/68b2549a0602d9daf4e5d6d6494f7a0295c828a9))
+* **deps:** bump googleapis/release-please-action from 5.0.1 to 5.0.4 ([#188](https://github.com/sumup/sumup-php/issues/188)) ([5e02ac5](https://github.com/sumup/sumup-php/commit/5e02ac55d581af6be9312011a583f2aa25a46ae0))
+* **deps:** bump reviewdog/action-actionlint from 1.84.1 to 1.85.0 ([#176](https://github.com/sumup/sumup-php/issues/176)) ([a5ffab9](https://github.com/sumup/sumup-php/commit/a5ffab9212cc2d6165e1b10983bd79221e9ff7b6))
+* **deps:** bump reviewdog/action-actionlint from 1.85.0 to 1.85.3 ([#189](https://github.com/sumup/sumup-php/issues/189)) ([c31b085](https://github.com/sumup/sumup-php/commit/c31b08520b49ec58b69ed09e3ff4175d1e70ef00))
+* **deps:** bump shivammathur/setup-php from 2.40.0 to 2.41.0 ([#187](https://github.com/sumup/sumup-php/issues/187)) ([93d15d3](https://github.com/sumup/sumup-php/commit/93d15d31de051e8c42974298fa4174cb140b4296))
+
 ## [0.1.12](https://github.com/sumup/sumup-php/compare/v0.1.11...v0.1.12) (2026-12-09)
 
 
