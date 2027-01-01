@@ -229,15 +229,11 @@ func (g *Generator) buildOperation(method, path string, op *v3.Operation, params
 
 func deprecationNotice(op *v3.Operation) string {
 	details, _ := extension.Get[map[string]string](op.Extensions, "x-deprecation")
-	description := strings.TrimSpace(details["description"])
-	if description == "" {
-		description, _ = extension.Get[string](op.Extensions, "x-deprecation-notice")
-	}
 	var parts []string
 	if op.Deprecated != nil && *op.Deprecated {
 		parts = append(parts, "@deprecated")
 	}
-	if description = strings.Join(strings.Fields(description), " "); description != "" {
+	if description := strings.Join(strings.Fields(details["description"]), " "); description != "" {
 		parts = append(parts, description)
 	}
 	if date := strings.TrimSpace(details["date"]); date != "" {
