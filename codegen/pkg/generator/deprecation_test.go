@@ -21,8 +21,8 @@ func TestOperationDeprecationDocs(t *testing.T) {
 		}
 		return g.renderServiceMethod("Widgets", method)
 	}
-	if got := render(); !strings.Contains(got, "Legacy notice") {
-		t.Fatalf("missing legacy notice: %s", got)
+	if got := render(); strings.Contains(got, "Legacy notice") || !strings.Contains(got, "@deprecated") {
+		t.Fatalf("expected only the standard deprecation marker: %s", got)
 	}
 
 	var doc yaml.Node
@@ -39,9 +39,6 @@ documentation: https://example.com/guide`), &doc); err != nil {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in %s", want, got)
 		}
-	}
-	if strings.Contains(got, "Legacy notice") {
-		t.Errorf("duplicated legacy notice: %s", got)
 	}
 	op.Deprecated = nil
 	if got := render(); strings.Contains(got, "@deprecated") || !strings.Contains(got, "Sunset on") {
