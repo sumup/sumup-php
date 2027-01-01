@@ -213,6 +213,9 @@ func (g *Generator) renderServiceMethod(serviceClass string, op *operation) stri
 	buf.WriteString("     * ")
 	buf.WriteString(summary)
 	buf.WriteString("\n     *\n")
+	if op.Deprecation != "" {
+		fmt.Fprintf(&buf, "     * %s\n     *\n", strings.ReplaceAll(op.Deprecation, "*/", "* /"))
+	}
 
 	for _, param := range op.PathParams {
 		buf.WriteString("     * @param string $")
@@ -239,11 +242,6 @@ func (g *Generator) renderServiceMethod(serviceClass string, op *operation) stri
 	buf.WriteString("     * @throws \\SumUp\\Exception\\UnexpectedApiException\n")
 	buf.WriteString("     * @throws \\SumUp\\Exception\\ConnectionException\n")
 	buf.WriteString("     * @throws \\SumUp\\Exception\\SDKException\n")
-
-	if op.Deprecated {
-		buf.WriteString("     *\n")
-		buf.WriteString("     * @deprecated\n")
-	}
 
 	buf.WriteString("     */\n")
 
