@@ -3987,6 +3987,7 @@
                     "description": "List of roles to assign to the new member.",
                     "minItems": 1,
                     "maxItems": 124,
+                    "uniqueItems": true,
                     "items": {
                       "type": "string",
                       "maxLength": 64
@@ -4218,6 +4219,7 @@
                     "type": "array",
                     "minItems": 1,
                     "maxItems": 124,
+                    "uniqueItems": true,
                     "items": {
                       "type": "string",
                       "maxLength": 64
@@ -9884,7 +9886,9 @@
             "type": "array",
             "description": "User's permissions.",
             "deprecated": true,
-            "x-deprecation-notice": "Permissions include only legacy permissions, please use roles instead. Member access is based on their roles within a given resource and the permissions these roles grant.",
+            "x-deprecation": {
+              "description": "Permissions include only legacy permissions, please use roles instead. Member access is based on their roles within a given resource and the permissions these roles grant."
+            },
             "items": {
               "type": "string"
             },
@@ -10011,7 +10015,9 @@
             "type": "array",
             "description": "User's permissions.",
             "deprecated": true,
-            "x-deprecation-notice": "Permissions include only legacy permissions, please use roles instead. Member access is based on roles within a given resource and the permissions these roles grant.",
+            "x-deprecation": {
+              "description": "Permissions include only legacy permissions, please use roles instead. Member access is based on roles within a given resource and the permissions these roles grant."
+            },
             "items": {
               "type": "string"
             },
@@ -10137,14 +10143,18 @@
           "virtual_user": {
             "type": "boolean",
             "deprecated": true,
-            "x-deprecation-notice": "Rely on `type` instead.",
+            "x-deprecation": {
+              "description": "Rely on `type` instead."
+            },
             "example": false,
             "description": "True if the user is a virtual user (operator)."
           },
           "service_account_user": {
             "type": "boolean",
             "deprecated": true,
-            "x-deprecation-notice": "Rely on `type` instead.",
+            "x-deprecation": {
+              "description": "Rely on `type` instead."
+            },
             "example": false,
             "description": "True if the user is a service account."
           },
@@ -14057,8 +14067,11 @@
             "type": "string",
             "description": "Type of the resource associated with the event",
             "enum": [
+              "checkout",
               "member",
-              "reader"
+              "reader",
+              "role",
+              "sale"
             ]
           },
           "url": {

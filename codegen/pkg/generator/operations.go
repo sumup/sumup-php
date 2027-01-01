@@ -29,7 +29,7 @@ type operation struct {
 	BodyDocType  string
 	BodySchema   *base.SchemaProxy
 	BodyRequired bool
-	Deprecated   bool
+	Deprecation  string
 	Responses    []*operationResponse
 }
 
@@ -206,10 +206,6 @@ func (g *Generator) buildOperation(method, path string, op *v3.Operation, params
 
 	hasBody := op.RequestBody != nil
 	bodyType, bodyDocType, bodyRequired, bodySchema := g.resolveOperationBody(op)
-	deprecated := false
-	if op.Deprecated != nil {
-		deprecated = *op.Deprecated
-	}
 
 	return &operation{
 		ID:           operationID,
@@ -226,9 +222,33 @@ func (g *Generator) buildOperation(method, path string, op *v3.Operation, params
 		BodyDocType:  bodyDocType,
 		BodySchema:   bodySchema,
 		BodyRequired: bodyRequired,
-		Deprecated:   deprecated,
+		Deprecation:  deprecationNotice(op),
 		Responses:    g.collectOperationResponses(op, originalOperationID),
 	}, nil
+}
+
+func deprecationNotice(op *v3.Operation) string {
+	details, _ := extension.Get[map[string]string](op.Extensions, "x-deprecation")
+	var parts []string
+	if op.Deprecated != nil && *op.Deprecated {
+		parts = append(parts, "@deprecated")
+	}
+	if description := strings.Join(strings.Fields(details["description"]), " "); description != "" {
+		parts = append(parts, description)
+	}
+	if date := strings.TrimSpace(details["date"]); date != "" {
+		parts = append(parts, "Deprecation on "+date+".")
+	}
+	if sunset := strings.TrimSpace(details["sunset"]); sunset != "" {
+		parts = append(parts, "Sunset on "+sunset+".")
+	}
+	if successor := strings.TrimSpace(details["successor-version"]); successor != "" {
+		parts = append(parts, "Use "+successor+" instead.")
+	}
+	if documentation := strings.TrimSpace(details["documentation"]); documentation != "" {
+		parts = append(parts, "See "+documentation)
+	}
+	return strings.Join(parts, " ")
 }
 
 func (g *Generator) resolveOperationBody(op *v3.Operation) (string, string, bool, *base.SchemaProxy) {
