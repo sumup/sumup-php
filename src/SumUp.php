@@ -2,12 +2,14 @@
 
 namespace SumUp;
 
+use Psr\Log\LoggerInterface;
 use SumUp\Exception\ConfigurationException;
 use SumUp\Exception\SDKException;
 use SumUp\Events\EventNotification;
 use SumUp\Events\EventsHandler;
 use SumUp\HttpClient\CurlClient;
 use SumUp\HttpClient\HttpClientInterface;
+use SumUp\HttpClient\LoggingClient;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
 use SumUp\HttpClient\Response;
@@ -35,9 +37,17 @@ class SumUp
     protected HttpClientInterface $client;
 
     /**
-     * SumUp constructor.
+     * Creates a SumUp client.
      *
-     * @param string|array<string, mixed>|null $configOrApiKey
+     * @param string|array{
+     *     api_key?: string,
+     *     access_token?: string,
+     *     base_uri?: string,
+     *     custom_headers?: array<string, string>,
+     *     ca_bundle_path?: string,
+     *     client?: HttpClientInterface,
+     *     logger?: LoggerInterface,
+     * }|null $configOrApiKey
      *
      * @throws SDKException
      */
@@ -63,6 +73,10 @@ class SumUp
                 $config['custom_headers'],
                 $config['ca_bundle_path']
             );
+        }
+
+        if (isset($config['logger'])) {
+            $this->client = new LoggingClient($this->client, $config['logger']);
         }
 
         // Set access token from config (api_key or access_token)
@@ -189,6 +203,10 @@ class SumUp
 
         if ($config['access_token'] === null) {
             $config['access_token'] = getenv('SUMUP_ACCESS_TOKEN') ?: null;
+        }
+
+        if (isset($config['logger']) && !($config['logger'] instanceof LoggerInterface)) {
+            throw new ConfigurationException('The logger option must implement ' . LoggerInterface::class . '.');
         }
 
         $headers = is_array($config['custom_headers']) ? $config['custom_headers'] : [];

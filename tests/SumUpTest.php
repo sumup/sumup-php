@@ -3,6 +3,9 @@
 namespace SumUp\Tests;
 
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use SumUp\Exception\ConfigurationException;
+use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestOptions;
 use SumUp\HttpClient\Response;
 use SumUp\SumUp;
@@ -12,6 +15,51 @@ class SumUpTest extends TestCase
 {
     private $originalApiKey;
     private $originalAccessToken;
+
+    public function testRejectsInvalidLogger(): void
+    {
+        $this->expectException(ConfigurationException::class);
+        $this->expectExceptionMessage(LoggerInterface::class);
+        new SumUp(['logger' => 'warning']);
+    }
+
+    public function testLogsEachResponseWhenConfigured(): void
+    {
+        $logs = [];
+        $headers = [
+            'Deprecation' => ['@1798761600'],
+            'Link' => ['</next>; rel="next", </guide>; rel="deprecation"'],
+            'link' => ['</v2>; rel="successor-version"'],
+        ];
+        $response = new Response(200, [], $headers);
+        $http = $this->createStub(HttpClientInterface::class);
+        $http->method('send')->willReturn(
+            new Response(200, [], ['deprecation' => ['invalid']]),
+            $response,
+            $response,
+            new Response(200, [], ['sunset' => ['Thu, 01 Jul 2027 00:00:00 GMT']]),
+        );
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::exactly(3))->method('warning')->willReturnCallback(
+            function ($message, array $context) use (&$logs): void {
+                $logs[] = [$message, $context];
+                throw new \RuntimeException('logger unavailable');
+            }
+        );
+        $sdk = new SumUp(['api_key' => 'test', 'client' => $http, 'logger' => $logger]);
+
+        $sdk->checkouts()->list();
+        $sdk->checkouts()->list();
+        $sdk->checkouts()->list();
+        self::assertCount(2, $logs);
+        self::assertSame($logs[0], $logs[1]);
+        self::assertSame('SumUp API deprecation notice', $logs[0][0]);
+        self::assertSame('2027-01-01T00:00:00+00:00', $logs[0][1]['deprecated_at']);
+        self::assertSame('/v2', $logs[0][1]['successor_version']);
+        self::assertSame('/guide', $logs[0][1]['documentation']);
+        $sdk->checkouts()->list();
+        self::assertSame('2027-07-01T00:00:00+00:00', $logs[2][1]['sunset_at']);
+    }
 
     protected function setUp(): void
     {
