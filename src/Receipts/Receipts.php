@@ -6,6 +6,7 @@ namespace SumUp\Receipts;
 
 namespace SumUp\Services;
 
+use Psr\Log\LoggerInterface;
 use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
@@ -64,7 +65,7 @@ class Receipts implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
+    public function __construct(HttpClientInterface $client, string $accessToken, private ?LoggerInterface $logger = null)
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -106,7 +107,7 @@ class Receipts implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('GetReceipt', $response);
+        Deprecations::log($this->logger, 'GetReceipt', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Receipt::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Error::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],

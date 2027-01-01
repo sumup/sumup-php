@@ -3,7 +3,7 @@
 namespace SumUp\Tests;
 
 use PHPUnit\Framework\TestCase;
-use SumUp\DeprecationNotice;
+use Psr\Log\LoggerInterface;
 use SumUp\HttpClient\RequestOptions;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\Response;
@@ -15,9 +15,9 @@ class SumUpTest extends TestCase
     private $originalApiKey;
     private $originalAccessToken;
 
-    public function testDeprecationNoticePerOperationUntilScheduleChanges(): void
+    public function testLogsEachResponseWhenConfigured(): void
     {
-        $notices = [];
+        $logs = [];
         $headers = [
             'Deprecation' => ['@1798761600'],
             'Link' => ['</next>; rel="next"', '</v2>; rel="successor-version", </guide>; rel="deprecation"'],
@@ -30,26 +30,27 @@ class SumUpTest extends TestCase
             $response,
             new Response(200, [], ['sunset' => ['Thu, 01 Jul 2027 00:00:00 GMT']]),
         );
-        $sdk = new SumUp([
-            'api_key' => 'test',
-            'client' => $http,
-            'deprecation_handler' => function (DeprecationNotice $notice) use (&$notices): void {
-                $notices[] = $notice;
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::exactly(3))->method('warning')->willReturnCallback(
+            function ($message, array $context) use (&$logs): void {
+                $logs[] = [$message, $context];
                 throw new \RuntimeException('logger unavailable');
-            },
-        ]);
+            }
+        );
+        $sdk = new SumUp(['api_key' => 'test', 'client' => $http, 'logger' => $logger]);
 
         $sdk->checkouts()->list();
         $sdk->checkouts()->list();
         $sdk->checkouts()->list();
-        self::assertCount(1, $notices);
-        self::assertSame('ListCheckouts', $notices[0]->operationId);
-        self::assertSame(1798761600, $notices[0]->deprecatedAt->getTimestamp());
-        self::assertSame('/v2', $notices[0]->successorVersion);
-        self::assertSame('/guide', $notices[0]->documentation);
+        self::assertCount(2, $logs);
+        self::assertSame($logs[0], $logs[1]);
+        self::assertSame('sumup.api.deprecation', $logs[0][0]);
+        self::assertSame('ListCheckouts', $logs[0][1]['operation_id']);
+        self::assertSame('2027-01-01T00:00:00+00:00', $logs[0][1]['deprecated_at']);
+        self::assertSame('/v2', $logs[0][1]['successor_version']);
+        self::assertSame('/guide', $logs[0][1]['documentation']);
         $sdk->checkouts()->list();
-        self::assertCount(2, $notices);
-        self::assertSame('2027-07-01', $notices[1]->sunsetAt->format('Y-m-d'));
+        self::assertSame('2027-07-01T00:00:00+00:00', $logs[2][1]['sunset_at']);
     }
 
     protected function setUp(): void

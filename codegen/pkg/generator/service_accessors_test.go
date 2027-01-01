@@ -42,7 +42,7 @@ func TestGenerateServiceAccessors(t *testing.T) {
 	for _, snippet := range []string{
 		`use SumUp\Services\Widgets;`,
 		`public function widgets(): Widgets`,
-		`return new Widgets($this->client, $this->resolveAccessToken(), $this->deprecations);`,
+		`return new Widgets($this->client, $this->resolveAccessToken(), $this->logger);`,
 	} {
 		if !strings.Contains(string(data), snippet) {
 			t.Errorf("service accessors missing %q", snippet)

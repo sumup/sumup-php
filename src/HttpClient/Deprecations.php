@@ -2,32 +2,16 @@
 
 namespace SumUp\HttpClient;
 
-use Closure;
 use DateTimeImmutable;
-use SumUp\DeprecationNotice;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /** @internal */
 final class Deprecations
 {
-    /** @var array<string, DeprecationNotice> */
-    private array $last = [];
-
-    /** @var (Closure(DeprecationNotice): void)|null */
-    private ?Closure $handler;
-
-    /** @param (callable(DeprecationNotice): void)|false|null $handler */
-    public function __construct(callable|false|null $handler = null)
+    public static function log(?LoggerInterface $logger, string $operationId, Response $response): void
     {
-        $handler ??= static function (DeprecationNotice $notice): void {
-            error_log((string) $notice);
-        };
-        $this->handler = $handler === false ? null : Closure::fromCallable($handler);
-    }
-
-    public function report(string $operationId, Response $response): void
-    {
-        if ($this->handler === null) {
+        if ($logger === null) {
             return;
         }
 
@@ -53,13 +37,14 @@ final class Deprecations
                 $links[$rel] = $target;
             }
         }
-        $notice = new DeprecationNotice($operationId, $deprecatedAt, $sunsetAt, $links['successor-version'] ?? null, $links['deprecation'] ?? null);
-        if (($this->last[$operationId] ?? null) == $notice) {
-            return;
-        }
-        $this->last[$operationId] = $notice;
         try {
-            ($this->handler)($notice);
+            $logger->warning('sumup.api.deprecation', [
+                'operation_id' => $operationId,
+                'deprecated_at' => $deprecatedAt?->format(DATE_ATOM),
+                'sunset_at' => $sunsetAt?->format(DATE_ATOM),
+                'successor_version' => $links['successor-version'] ?? null,
+                'documentation' => $links['deprecation'] ?? null,
+            ]);
         } catch (Throwable) {
             // Diagnostics must not interrupt payments or mask API errors.
         }

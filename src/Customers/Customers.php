@@ -6,6 +6,7 @@ namespace SumUp\Customers;
 
 namespace SumUp\Services;
 
+use Psr\Log\LoggerInterface;
 use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
@@ -83,7 +84,7 @@ class Customers implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
+    public function __construct(HttpClientInterface $client, string $accessToken, private ?LoggerInterface $logger = null)
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -114,7 +115,7 @@ class Customers implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('CreateCustomer', $response);
+        Deprecations::log($this->logger, 'CreateCustomer', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '201' => ['type' => 'class', 'class' => \SumUp\Types\Customer::class],
         ], [
@@ -146,7 +147,7 @@ class Customers implements SumUpService
 
         $response = $this->client->send('DELETE', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('DeactivatePaymentInstrument', $response);
+        Deprecations::log($this->logger, 'DeactivatePaymentInstrument', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '204' => ['type' => 'void'],
         ], [
@@ -177,7 +178,7 @@ class Customers implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('GetCustomer', $response);
+        Deprecations::log($this->logger, 'GetCustomer', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Customer::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '403' => ['type' => 'class', 'class' => \SumUp\Types\ErrorForbidden::class],
@@ -205,7 +206,7 @@ class Customers implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('ListPaymentInstruments', $response);
+        Deprecations::log($this->logger, 'ListPaymentInstruments', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '200' => ['type' => 'array', 'items' => ['type' => 'class', 'class' => \SumUp\Types\PaymentInstrumentResponse::class]],
         ], [
@@ -241,7 +242,7 @@ class Customers implements SumUpService
 
         $response = $this->client->send('PUT', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('UpdateCustomer', $response);
+        Deprecations::log($this->logger, 'UpdateCustomer', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Customer::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '403' => ['type' => 'class', 'class' => \SumUp\Types\ErrorForbidden::class],

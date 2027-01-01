@@ -24,7 +24,7 @@ trait ServiceAccessors
      */
     public function checkouts(): Checkouts
     {
-        return new Checkouts($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Checkouts($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -32,7 +32,7 @@ trait ServiceAccessors
      */
     public function customers(): Customers
     {
-        return new Customers($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Customers($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -40,7 +40,7 @@ trait ServiceAccessors
      */
     public function members(): Members
     {
-        return new Members($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Members($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -48,7 +48,7 @@ trait ServiceAccessors
      */
     public function memberships(): Memberships
     {
-        return new Memberships($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Memberships($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -56,7 +56,7 @@ trait ServiceAccessors
      */
     public function merchants(): Merchants
     {
-        return new Merchants($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Merchants($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -64,7 +64,7 @@ trait ServiceAccessors
      */
     public function payouts(): Payouts
     {
-        return new Payouts($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Payouts($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -72,7 +72,7 @@ trait ServiceAccessors
      */
     public function readers(): Readers
     {
-        return new Readers($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Readers($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -80,7 +80,7 @@ trait ServiceAccessors
      */
     public function receipts(): Receipts
     {
-        return new Receipts($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Receipts($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -88,7 +88,7 @@ trait ServiceAccessors
      */
     public function roles(): Roles
     {
-        return new Roles($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Roles($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -96,7 +96,7 @@ trait ServiceAccessors
      */
     public function sales(): Sales
     {
-        return new Sales($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Sales($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -104,7 +104,7 @@ trait ServiceAccessors
      */
     public function tokens(): Tokens
     {
-        return new Tokens($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Tokens($this->client, $this->resolveAccessToken(), $this->logger);
     }
 
     /**
@@ -112,6 +112,6 @@ trait ServiceAccessors
      */
     public function transactions(): Transactions
     {
-        return new Transactions($this->client, $this->resolveAccessToken(), $this->deprecations);
+        return new Transactions($this->client, $this->resolveAccessToken(), $this->logger);
     }
 }

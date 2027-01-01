@@ -6,6 +6,7 @@ namespace SumUp\Readers;
 
 namespace SumUp\Services;
 
+use Psr\Log\LoggerInterface;
 use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
@@ -174,7 +175,7 @@ class Readers implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
+    public function __construct(HttpClientInterface $client, string $accessToken, private ?LoggerInterface $logger = null)
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -182,12 +183,12 @@ class Readers implements SumUpService
 
     public function checkouts(): ReaderCheckouts
     {
-        return new ReaderCheckouts($this->client, $this->accessToken, $this->deprecations);
+        return new ReaderCheckouts($this->client, $this->accessToken, $this->logger);
     }
 
     public function settings(): ReaderSettings
     {
-        return new ReaderSettings($this->client, $this->accessToken, $this->deprecations);
+        return new ReaderSettings($this->client, $this->accessToken, $this->logger);
     }
 
     /**
@@ -216,7 +217,7 @@ class Readers implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('CreateReader', $response);
+        Deprecations::log($this->logger, 'CreateReader', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '201' => ['type' => 'class', 'class' => \SumUp\Types\Reader::class],
         ], [
@@ -247,7 +248,7 @@ class Readers implements SumUpService
 
         $response = $this->client->send('DELETE', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('DeleteReader', $response);
+        Deprecations::log($this->logger, 'DeleteReader', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '200' => ['type' => 'void'],
         ], [
@@ -276,7 +277,7 @@ class Readers implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('GetReader', $response);
+        Deprecations::log($this->logger, 'GetReader', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Reader::class, [
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
         ], 'GET', $path);
@@ -303,7 +304,7 @@ class Readers implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('GetReaderStatus', $response);
+        Deprecations::log($this->logger, 'GetReaderStatus', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\StatusResponse::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
@@ -331,7 +332,7 @@ class Readers implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('ListReaders', $response);
+        Deprecations::log($this->logger, 'ListReaders', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Services\ReadersListResponse::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
         ], 'GET', $path);
@@ -364,7 +365,7 @@ class Readers implements SumUpService
 
         $response = $this->client->send('PATCH', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('UpdateReader', $response);
+        Deprecations::log($this->logger, 'UpdateReader', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Reader::class, [
             '403' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],

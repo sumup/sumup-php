@@ -6,6 +6,7 @@ namespace SumUp\Members;
 
 namespace SumUp\Services;
 
+use Psr\Log\LoggerInterface;
 use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
@@ -318,7 +319,7 @@ class Members implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
+    public function __construct(HttpClientInterface $client, string $accessToken, private ?LoggerInterface $logger = null)
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -350,7 +351,7 @@ class Members implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('CreateMerchantMember', $response);
+        Deprecations::log($this->logger, 'CreateMerchantMember', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '201' => ['type' => 'class', 'class' => \SumUp\Types\Member::class],
         ], [
@@ -381,7 +382,7 @@ class Members implements SumUpService
 
         $response = $this->client->send('DELETE', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('DeleteMerchantMember', $response);
+        Deprecations::log($this->logger, 'DeleteMerchantMember', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '200' => ['type' => 'void'],
         ], [
@@ -411,7 +412,7 @@ class Members implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('GetMerchantMember', $response);
+        Deprecations::log($this->logger, 'GetMerchantMember', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Member::class, [
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
         ], 'GET', $path);
@@ -468,7 +469,7 @@ class Members implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('ListMerchantMembers', $response);
+        Deprecations::log($this->logger, 'ListMerchantMembers', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Services\MembersListResponse::class, [
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
         ], 'GET', $path);
@@ -501,7 +502,7 @@ class Members implements SumUpService
 
         $response = $this->client->send('PUT', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('UpdateMerchantMember', $response);
+        Deprecations::log($this->logger, 'UpdateMerchantMember', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Member::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '403' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],

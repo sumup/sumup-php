@@ -2,12 +2,12 @@
 
 namespace SumUp;
 
+use Psr\Log\LoggerInterface;
 use SumUp\Exception\ConfigurationException;
 use SumUp\Exception\SDKException;
 use SumUp\Events\EventNotification;
 use SumUp\Events\EventsHandler;
 use SumUp\HttpClient\CurlClient;
-use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -34,7 +34,7 @@ class SumUp
      * @var HttpClientInterface
      */
     protected HttpClientInterface $client;
-    private Deprecations $deprecations;
+    private ?LoggerInterface $logger;
 
     /**
      * SumUp constructor.
@@ -51,7 +51,7 @@ class SumUp
         } elseif (is_array($configOrApiKey)) {
             $config = $configOrApiKey;
         }
-        $this->deprecations = new Deprecations($config['deprecation_handler'] ?? null);
+        $this->logger = $config['logger'] ?? null;
         $customHttpClient = $config['client'] ?? null;
         if (array_key_exists('client', $config)) {
             unset($config['client']);

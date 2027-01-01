@@ -6,6 +6,7 @@ namespace SumUp\Payouts;
 
 namespace SumUp\Services;
 
+use Psr\Log\LoggerInterface;
 use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
@@ -87,7 +88,7 @@ class Payouts implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
+    public function __construct(HttpClientInterface $client, string $accessToken, private ?LoggerInterface $logger = null)
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -138,7 +139,7 @@ class Payouts implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
-        $this->deprecations->report('ListPayoutsV1', $response);
+        Deprecations::log($this->logger, 'ListPayoutsV1', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '200' => ['type' => 'array', 'items' => ['type' => 'class', 'class' => \SumUp\Types\FinancialPayout::class]],
         ], [
