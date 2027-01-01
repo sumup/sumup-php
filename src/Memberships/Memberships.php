@@ -6,6 +6,7 @@ namespace SumUp\Memberships;
 
 namespace SumUp\Services;
 
+use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -144,7 +145,7 @@ class Memberships implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken)
+    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -212,6 +213,7 @@ class Memberships implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('ListMemberships', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Services\MembershipsListResponse::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],

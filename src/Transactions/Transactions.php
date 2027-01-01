@@ -6,6 +6,7 @@ namespace SumUp\Transactions;
 
 namespace SumUp\Services;
 
+use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -253,7 +254,7 @@ class Transactions implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken)
+    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -301,6 +302,7 @@ class Transactions implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('GetTransactionV2.1', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\TransactionFull::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Error::class],
@@ -376,6 +378,7 @@ class Transactions implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('ListTransactionsV2.1', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Services\TransactionsListResponse::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Error::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
@@ -411,6 +414,7 @@ class Transactions implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('RefundTransaction', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '201' => ['type' => 'object'],
         ], [

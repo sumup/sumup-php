@@ -6,6 +6,7 @@ namespace SumUp\Merchants;
 
 namespace SumUp\Services;
 
+use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -40,7 +41,7 @@ class Merchants implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken)
+    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -66,6 +67,7 @@ class Merchants implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('GetMerchant', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Merchant::class, [
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
         ], 'GET', $path);
@@ -92,6 +94,7 @@ class Merchants implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('GetPerson', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Person::class, [
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
         ], 'GET', $path);
@@ -117,6 +120,7 @@ class Merchants implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('ListPersons', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\ListPersonsResponseBody::class, [
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
         ], 'GET', $path);

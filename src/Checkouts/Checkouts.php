@@ -6,6 +6,7 @@ namespace SumUp\Checkouts;
 
 namespace SumUp\Services;
 
+use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -180,7 +181,7 @@ class Checkouts implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken)
+    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -211,6 +212,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('CreateCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '201' => ['type' => 'class', 'class' => \SumUp\Types\Checkout::class],
         ], [
@@ -249,6 +251,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('PUT', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('CreateApplePaySession', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '200' => ['type' => 'object'],
         ], [
@@ -277,6 +280,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('DELETE', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('DeactivateCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Checkout::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Error::class],
@@ -304,6 +308,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('GetCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\CheckoutSuccess::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Error::class],
@@ -342,6 +347,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('ListCheckouts', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '200' => ['type' => 'array', 'items' => ['type' => 'class', 'class' => \SumUp\Types\CheckoutSuccess::class]],
         ], [
@@ -385,6 +391,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('GetPaymentMethods', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Services\CheckoutsListAvailablePaymentMethodsResponse::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\DetailsError::class],
         ], 'GET', $path);
@@ -416,6 +423,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('PUT', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('ProcessCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '200' => ['type' => 'mixed'],
             '202' => ['type' => 'class', 'class' => \SumUp\Types\CheckoutAccepted::class],
@@ -453,6 +461,7 @@ class Checkouts implements SumUpService
 
         $response = $this->client->send('PATCH', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('UpdateCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\Checkout::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Error::class],

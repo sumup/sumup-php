@@ -3,7 +3,9 @@
 namespace SumUp\Tests;
 
 use PHPUnit\Framework\TestCase;
+use SumUp\DeprecationNotice;
 use SumUp\HttpClient\RequestOptions;
+use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\Response;
 use SumUp\SumUp;
 use SumUp\Tests\Doubles\FakeHttpClient;
@@ -12,6 +14,43 @@ class SumUpTest extends TestCase
 {
     private $originalApiKey;
     private $originalAccessToken;
+
+    public function testDeprecationNoticePerOperationUntilScheduleChanges(): void
+    {
+        $notices = [];
+        $headers = [
+            'Deprecation' => ['@1798761600'],
+            'Link' => ['</next>; rel="next"', '</v2>; rel="successor-version", </guide>; rel="deprecation"'],
+        ];
+        $response = new Response(200, [], $headers);
+        $http = $this->createStub(HttpClientInterface::class);
+        $http->method('send')->willReturn(
+            new Response(200, [], ['deprecation' => ['invalid']]),
+            $response,
+            $response,
+            new Response(200, [], ['sunset' => ['Thu, 01 Jul 2027 00:00:00 GMT']]),
+        );
+        $sdk = new SumUp([
+            'api_key' => 'test',
+            'client' => $http,
+            'deprecation_handler' => function (DeprecationNotice $notice) use (&$notices): void {
+                $notices[] = $notice;
+                throw new \RuntimeException('logger unavailable');
+            },
+        ]);
+
+        $sdk->checkouts()->list();
+        $sdk->checkouts()->list();
+        $sdk->checkouts()->list();
+        self::assertCount(1, $notices);
+        self::assertSame('ListCheckouts', $notices[0]->operationId);
+        self::assertSame(1798761600, $notices[0]->deprecatedAt->getTimestamp());
+        self::assertSame('/v2', $notices[0]->successorVersion);
+        self::assertSame('/guide', $notices[0]->documentation);
+        $sdk->checkouts()->list();
+        self::assertCount(2, $notices);
+        self::assertSame('2027-07-01', $notices[1]->sunsetAt->format('Y-m-d'));
+    }
 
     protected function setUp(): void
     {

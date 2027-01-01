@@ -20,6 +20,7 @@ func (g *Generator) buildServiceBlock(tagKey string, operations []*operation) st
 
 	var buf strings.Builder
 	buf.WriteString("namespace SumUp\\Services;\n\n")
+	buf.WriteString("use SumUp\\HttpClient\\Deprecations;\n")
 	buf.WriteString("use SumUp\\HttpClient\\HttpClientInterface;\n")
 	buf.WriteString("use SumUp\\HttpClient\\RequestHeaders;\n")
 	buf.WriteString("use SumUp\\HttpClient\\RequestOptions;\n")
@@ -126,7 +127,7 @@ func (g *Generator) buildServiceBlock(tagKey string, operations []*operation) st
 	buf.WriteString("     * @param HttpClientInterface $client\n")
 	buf.WriteString("     * @param string $accessToken\n")
 	buf.WriteString("     */\n")
-	buf.WriteString("    public function __construct(HttpClientInterface $client, string $accessToken)\n")
+	buf.WriteString("    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())\n")
 	buf.WriteString("    {\n")
 	buf.WriteString("        $this->client = $client;\n")
 	buf.WriteString("        $this->accessToken = $accessToken;\n")
@@ -137,7 +138,7 @@ func (g *Generator) buildServiceBlock(tagKey string, operations []*operation) st
 			continue
 		}
 		childClass := g.displayTagName(child)
-		fmt.Fprintf(&buf, "    public function %s(): %s\n    {\n        return new %s($this->client, $this->accessToken);\n    }\n\n", phpPropertyName(parent.label), childClass, childClass)
+		fmt.Fprintf(&buf, "    public function %s(): %s\n    {\n        return new %s($this->client, $this->accessToken, $this->deprecations);\n    }\n\n", phpPropertyName(parent.label), childClass, childClass)
 	}
 
 	for idx, op := range operations {
@@ -306,6 +307,7 @@ func (g *Generator) renderServiceMethod(serviceClass string, op *operation) stri
 
 	buf.WriteString("        $headers = RequestHeaders::build($this->accessToken, $requestOptions);\n\n")
 	fmt.Fprintf(&buf, "        $response = $this->client->send('%s', $path, $payload, $headers, $requestOptions);\n\n", strings.ToUpper(op.Method))
+	fmt.Fprintf(&buf, "        $this->deprecations->report('%s', $response);\n", strings.NewReplacer("\\", "\\\\", "'", "\\'").Replace(op.OriginalID))
 	successDescriptor := renderOperationSuccessResponseDescriptor(op)
 	errorDescriptor := renderOperationErrorResponseDescriptor(op)
 

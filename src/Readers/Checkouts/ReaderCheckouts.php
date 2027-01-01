@@ -6,6 +6,7 @@ namespace SumUp\ReaderCheckouts;
 
 namespace SumUp\Services;
 
+use SumUp\HttpClient\Deprecations;
 use SumUp\HttpClient\HttpClientInterface;
 use SumUp\HttpClient\RequestHeaders;
 use SumUp\HttpClient\RequestOptions;
@@ -41,7 +42,7 @@ class ReaderCheckouts implements SumUpService
      * @param HttpClientInterface $client
      * @param string $accessToken
      */
-    public function __construct(HttpClientInterface $client, string $accessToken)
+    public function __construct(HttpClientInterface $client, string $accessToken, private Deprecations $deprecations = new Deprecations())
     {
         $this->client = $client;
         $this->accessToken = $accessToken;
@@ -74,6 +75,7 @@ class ReaderCheckouts implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('CreateReaderCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '201' => ['type' => 'class', 'class' => \SumUp\Types\CreateReaderCheckoutResponse::class],
         ], [
@@ -111,6 +113,7 @@ class ReaderCheckouts implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('CreateGoReaderCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\ReaderPaymentResponse::class, [
             '400' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
@@ -141,6 +144,7 @@ class ReaderCheckouts implements SumUpService
 
         $response = $this->client->send('GET', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('GetReaderCheckout', $response);
         return ResponseDecoder::decodeOrThrow($response, \SumUp\Types\GetReaderCheckoutResponse::class, [
             '401' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
             '404' => ['type' => 'class', 'class' => \SumUp\Types\Problem::class],
@@ -168,6 +172,7 @@ class ReaderCheckouts implements SumUpService
 
         $response = $this->client->send('POST', $path, $payload, $headers, $requestOptions);
 
+        $this->deprecations->report('CreateReaderTerminate', $response);
         return ResponseDecoder::decodeOrThrow($response, [
             '202' => ['type' => 'void'],
         ], [

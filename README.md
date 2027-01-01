@@ -57,6 +57,12 @@ The SDK reads `SUMUP_API_KEY` automatically. You can also pass an API key when c
 $sumup = new \SumUp\SumUp('your-api-key-here');
 ```
 
+### API deprecation warnings
+
+When a response includes a valid `Deprecation` or `Sunset` date, the client warns through `error_log` once per operation. It warns again if the dates or links change. The notice includes the OpenAPI operation ID, available dates, and any replacement and documentation links.
+
+Set `'deprecation_handler' => false` in the `SumUp` configuration to disable warnings, or pass a callable such as `'deprecation_handler' => fn ($notice) => $logger->warning((string) $notice)` to handle them yourself.
+
 ### Handling errors
 
 Catch `ApiException` for API errors and `SDKException` for connection or configuration errors:
